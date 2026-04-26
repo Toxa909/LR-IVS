@@ -1,0 +1,22 @@
+max_list([X], X).
+
+max_list([Head | Tail], Max) :-
+    max_list(Tail, MaxTail),        
+    Max is max(Head, MaxTail).      
+
+max_list([Head | Tail], Max) :-
+    max_list(Tail, MaxTail),
+    Head > MaxTail,
+    Max = Head.
+
+max_list([Head | Tail], Max) :-
+    max_list(Tail, MaxTail),
+    Head =< MaxTail,
+    Max = MaxTail.
+
+max_in_list(List, Max) :-
+    max_list(List, Max).
+
+is_max_in_list(Element, List) :-
+    max_list(List, Max),
+    Element = Max.

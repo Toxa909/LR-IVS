@@ -1,0 +1,17 @@
+day_shift(mary).
+day_shift(suzy).
+day_shift(jane).
+
+night_shift(sam).
+night_shift(jane).
+night_shift(bob).
+night_shift(patricia).
+
+know(X, Y) :-
+    day_shift(X), day_shift(Y), X \= Y.
+
+know(X, Y) :-
+    night_shift(X), night_shift(Y), X \= Y.
+
+person(X) :- day_shift(X).
+person(X) :- night_shift(X).

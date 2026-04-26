@@ -1,0 +1,154 @@
+(deftemplate answer (slot qname) (slot value))
+(deftemplate result (slot type) (slot advice))
+
+(defrule ask-time
+   (not (answer (qname time)))
+   =>
+   (printout t crlf "****************************************" crlf)
+   (printout t "*         КТО ТЫ СЕГОДНЯ?              *" crlf)
+   (printout t "****************************************" crlf crlf)
+   (printout t "Какое сейчас время суток?" crlf)
+   (printout t "  (morning - утро, afternoon - день, evening - вечер, night - ночь)" crlf)
+   (printout t "> ")
+   (bind ?a (read))
+   (if (or (eq ?a morning) (eq ?a afternoon) (eq ?a evening) (eq ?a night)) then
+      (assert (answer (qname time) (value ?a)))
+   else
+      (printout t "Пожалуйста, введите morning, afternoon, evening или night" crlf)
+      (assert (answer (qname time) (value unknown)))
+   )
+)
+
+(defrule ask-sleep
+   (answer (qname time))
+   (not (answer (qname slept)))
+   =>
+   (printout t "Вы выспались сегодня? (yes/no): ")
+   (bind ?a (read))
+   (if (or (eq ?a yes) (eq ?a no)) then
+      (assert (answer (qname slept) (value ?a)))
+   else
+      (printout t "Введите yes или no" crlf)
+      (assert (answer (qname slept) (value unknown)))
+   )
+)
+
+(defrule ask-caffeine
+   (answer (qname slept))
+   (not (answer (qname caffeine)))
+   =>
+   (printout t "Пили сегодня кофе или чай? (yes/no): ")
+   (bind ?a (read))
+   (if (or (eq ?a yes) (eq ?a no)) then
+      (assert (answer (qname caffeine) (value ?a)))
+   else
+      (printout t "Введите yes или no" crlf)
+      (assert (answer (qname caffeine) (value unknown)))
+   )
+)
+
+(defrule ask-work
+   (answer (qname caffeine))
+   (not (answer (qname work)))
+   =>
+   (printout t "Сегодня много дел/работы? (yes/no): ")
+   (bind ?a (read))
+   (if (or (eq ?a yes) (eq ?a no)) then
+      (assert (answer (qname work) (value ?a)))
+   else
+      (printout t "Введите yes или no" crlf)
+      (assert (answer (qname work) (value unknown)))
+   )
+)
+
+(defrule ask-mood
+   (answer (qname work))
+   (not (answer (qname mood)))
+   =>
+   (printout t "Настроение сегодня хорошее? (yes/no): ")
+   (bind ?a (read))
+   (if (or (eq ?a yes) (eq ?a no)) then
+      (assert (answer (qname mood) (value ?a)))
+   else
+      (printout t "Введите yes или no" crlf)
+      (assert (answer (qname mood) (value unknown)))
+   )
+)
+
+(defrule result-owl
+   (answer (qname time) (value night))
+   (answer (qname slept) (value no))
+   (not (result))
+   =>
+   (assert (result (type "СОВА") (advice "Вы любите ночь, но спать всё равно надо! Сегодня лучше отдохнуть.")))
+)
+
+(defrule result-lark
+   (answer (qname time) (value morning))
+   (answer (qname slept) (value yes))
+   (answer (qname caffeine) (value no))
+   (not (result))
+   =>
+   (assert (result (type "ЖАВОРОНОК") (advice "Вы полны сил с утра! Самое время для важных дел.")))
+)
+
+(defrule result-zombie
+   (answer (qname slept) (value no))
+   (answer (qname caffeine) (value yes))
+   (answer (qname work) (value yes))
+   (not (result))
+   =>
+   (assert (result (type "ЗОМБИ") (advice "Держитесь! Вам нужен крепкий кофе и короткий сон в обед.")))
+)
+
+(defrule result-philosopher
+   (answer (qname slept) (value yes))
+   (answer (qname work) (value no))
+   (answer (qname mood) (value yes))
+   (not (result))
+   =>
+   (assert (result (type "ФИЛОСОФ") (advice "День для размышлений и удовольствий. Выпейте чай и гуляйте!")))
+)
+
+(defrule result-squirrel
+   (answer (qname work) (value yes))
+   (answer (qname mood) (value no))
+   (not (result))
+   =>
+   (assert (result (type "БЕЛКА В КОЛЕСЕ") (advice "Остановитесь на 5 минут. Глубокий вдох. Всё успеете!")))
+)
+
+(defrule result-sloth
+   (answer (qname work) (value no))
+   (answer (qname mood) (value no))
+   (not (result))
+   =>
+   (assert (result (type "ЛЕНИВЕЦ") (advice "Сегодня можно ничего не делать. Завтра будет лучше!")))
+)
+
+(defrule result-energizer
+   (answer (qname slept) (value yes))
+   (answer (qname caffeine) (value yes))
+   (answer (qname work) (value yes))
+   (not (result))
+   =>
+   (assert (result (type "ЭНЕРДЖАЙЗЕР") (advice "Вы машина! Сделайте сегодня больше, чем планировали.")))
+)
+
+(defrule result-default
+   (not (result))
+   =>
+   (assert (result (type "ЗАГАДОЧНЫЙ НЕЗНАКОМЕЦ") (advice "Вы уникальны! Делайте то, что приносит радость.")))
+)
+
+(defrule show-result
+   (result (type ?t) (advice ?a))
+   =>
+   (printout t crlf "========================================" crlf)
+   (printout t "РЕЗУЛЬТАТ:" crlf)
+   (printout t "Сегодня вы - " ?t crlf)
+   (printout t "Совет: " ?a crlf)
+   (printout t "========================================" crlf crlf)
+   (printout t "Диагностика завершена." crlf)
+   (halt)
+)
